@@ -21,6 +21,7 @@ nav a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999
 nav a .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;font-size:12px}
 nav a[data-p=guia] .n{background:var(--green)}
 nav a.on{border-color:var(--ink);font-weight:700}
+.pdf{text-decoration:none;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--yellow);color:var(--ink)}.pdf:hover{background:var(--orange)}
 .lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
 .lang button{font:inherit;font-size:13px;padding:7px 14px;border:0;background:#fff;cursor:pointer}
 .lang button.on{background:var(--ink);color:#fff;font-weight:700}
@@ -41,6 +42,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff
     <a href="#" data-p="pres"><span class="n">1</span><span data-t="pres"></span></a>
     <a href="#" data-p="guia"><span class="n">2</span><span data-t="guia"></span></a>
   </nav>
+  <a id="pdf" class="pdf" href="#" download></a>
   <div class="lang" role="group" aria-label="Idioma / Hizkuntza">
     <button data-l="es">Castellano</button><button data-l="eu">Euskara</button>
   </div>
@@ -53,13 +55,14 @@ const T={
      hintPres:'Pasa con las <b>flechas</b> del teclado, con los botones ‹ › o haciendo clic en la diapositiva. <b>F</b>: pantalla completa.',
      hintGuia:'Aquí aprendes a hacer tu CV Harvard y tus cartas. Puedes descargar las plantillas en Word.',
      nextPres:'Siguiente: Guía CV y cartas →',nextGuia:'← Volver a la presentación',
-     docTitle:'Me conozco y busco empleo · IRUDIKA'},
+     docTitle:'Me conozco y busco empleo · IRUDIKA',pdf:'⬇ PDF para imprimir'},
  eu:{title:'Neure burua ezagutu eta lana bilatu',sub:'Enplegagarritasunerako Ibilbide Pertsonala 1',pres:'Aurkezpena',guia:'CV eta gutunen gida',
      hintPres:'Aurrera egiteko, erabili teklatuko <b>geziak</b>, ‹ › botoiak edo egin klik diapositiban. <b>F</b>: pantaila osoa.',
      hintGuia:'Hemen zure Harvard CVa eta gutunak egiten ikasiko duzu. Txantiloiak Word-en deskarga ditzakezu.',
      nextPres:'Hurrengoa: CV eta gutunen gida →',nextGuia:'← Itzuli aurkezpenera',
-     docTitle:'Neure burua ezagutu eta lana bilatu · IRUDIKA'}};
+     docTitle:'Neure burua ezagutu eta lana bilatu · IRUDIKA',pdf:'⬇ Inprimatzeko PDFa'}};
 const SRC={es:{pres:'es/presentacion.html',guia:'es/guia/'},eu:{pres:'eu/aurkezpena.html',guia:'eu/gida/'}};
+const PDF={es:'../pdf/IPE1_Me_conozco_y_busco_empleo_imprimible.pdf',eu:'../pdf/LIP1_Neure_burua_ezagutu_eta_lana_bilatu_inprimatzeko.pdf'};
 const f=document.getElementById('f');
 let st={l:'es',p:'pres',s:1};
 function parse(){const m=location.hash.slice(1).split('/');
@@ -67,7 +70,7 @@ function parse(){const m=location.hash.slice(1).split('/');
   if(m[1]==='pres'||m[1]==='guia')st.p=m[1]; st.s=parseInt(m[2])||1;}
 function slideNow(){try{return parseInt(f.contentWindow.location.hash.slice(1))||1}catch(e){return 1}}
 function render(keepSlide){
-  const t=T[st.l]; document.documentElement.lang=st.l; document.title=t.docTitle;
+  const t=T[st.l]; document.documentElement.lang=st.l; document.title=t.docTitle;const pd=document.getElementById('pdf');pd.textContent=t.pdf;pd.href=PDF[st.l];
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
   document.querySelector('.hint span').innerHTML=st.p==='pres'?t.hintPres:t.hintGuia;
   const nx=document.querySelector('.next'); nx.textContent=st.p==='pres'?t.nextPres:t.nextGuia;
