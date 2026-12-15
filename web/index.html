@@ -26,7 +26,8 @@ nav a.on{border-color:var(--ink);font-weight:700}
 .lang button.on{background:var(--ink);color:#fff;font-weight:700}
 .hint{font-size:12px;color:#555;padding:6px 18px;background:var(--cream);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .hint b{font-weight:700}
-.hint .next{margin-left:auto;text-decoration:none;color:#fff;background:var(--coral);padding:5px 12px;border-radius:999px;font-weight:700}
+.ctr{display:flex;align-items:center;gap:6px;margin-left:auto}.ctr button{font:inherit;font-weight:700;font-size:16px;width:38px;height:30px;border-radius:999px;border:2px solid var(--ink);background:#fff;cursor:pointer}.ctr button:hover{background:var(--yellow)}.ctr span{font-size:13px;min-width:54px;text-align:center;font-weight:700}
+.hint .next{text-decoration:none;color:#fff;background:var(--coral);padding:5px 12px;border-radius:999px;font-weight:700}
 main{flex:1;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 @media (max-width:700px){.title small{display:none}header{gap:10px}nav a{padding:6px 10px;font-size:13px}}
@@ -44,17 +45,17 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff
     <button data-l="es">Castellano</button><button data-l="eu">Euskara</button>
   </div>
 </header>
-<div class="hint"><span data-t="hint"></span><a class="next" href="#"></a></div>
+<div class="hint"><span data-t="hint"></span><div class="ctr" id="ctr"><button id="pv" aria-label="Anterior">‹</button><span id="cn">1 / 22</span><button id="nx" aria-label="Siguiente">›</button></div><a class="next" href="#"></a></div>
 <main><iframe id="f" title="contenido" allow="fullscreen" allowfullscreen></iframe></main>
 <script>
 const T={
  es:{title:'Me conozco y busco empleo',sub:'Itinerario Personal para la Empleabilidad 1',pres:'Presentación',guia:'Guía CV y cartas',
-     hintPres:'Haz clic en la presentación y usa las <b>flechas</b> para pasar. <b>F</b>: pantalla completa.',
+     hintPres:'Pasa con las <b>flechas</b> del teclado, con los botones ‹ › o haciendo clic en la diapositiva. <b>F</b>: pantalla completa.',
      hintGuia:'Aquí aprendes a hacer tu CV Harvard y tus cartas. Puedes descargar las plantillas en Word.',
      nextPres:'Siguiente: Guía CV y cartas →',nextGuia:'← Volver a la presentación',
      docTitle:'Me conozco y busco empleo · IRUDIKA'},
  eu:{title:'Neure burua ezagutu eta lana bilatu',sub:'Enplegagarritasunerako Ibilbide Pertsonala 1',pres:'Aurkezpena',guia:'CV eta gutunen gida',
-     hintPres:'Egin klik aurkezpenean eta erabili <b>geziak</b> aurrera egiteko. <b>F</b>: pantaila osoa.',
+     hintPres:'Aurrera egiteko, erabili teklatuko <b>geziak</b>, ‹ › botoiak edo egin klik diapositiban. <b>F</b>: pantaila osoa.',
      hintGuia:'Hemen zure Harvard CVa eta gutunak egiten ikasiko duzu. Txantiloiak Word-en deskarga ditzakezu.',
      nextPres:'Hurrengoa: CV eta gutunen gida →',nextGuia:'← Itzuli aurkezpenera',
      docTitle:'Neure burua ezagutu eta lana bilatu · IRUDIKA'}};
@@ -76,12 +77,21 @@ function render(keepSlide){
   const url=SRC[st.l][st.p]+(st.p==='pres'?'#'+st.s:'');
   f.src=url; history.replaceState(null,'','#'+st.l+'/'+st.p+(st.p==='pres'?'/'+st.s:''));
   localStorage.setItem('irudika-lang',st.l);
-  f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};
+  document.getElementById('ctr').style.display=st.p==='pres'?'flex':'none';
+  f.onload=()=>{try{const w=f.contentWindow;w.focus();
+    if(st.p==='pres'){w.document.addEventListener('click',e=>{if(e.target.closest('a,button,#notes'))return;if(e.clientX<w.innerWidth*0.25)step(-1);else step(1);});
+      w.addEventListener('keyup',()=>setTimeout(upd,0));upd();}}catch(e){}};
 }
+function step(d){try{const w=f.contentWindow;w.go(slideNow()-1+d);w.focus();upd();}catch(e){}}
+function upd(){try{document.getElementById('cn').textContent=f.contentWindow.document.getElementById('count').textContent}catch(e){}}
+document.getElementById('pv').onclick=()=>step(-1);document.getElementById('nx').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(st.p!=='pres'||e.target.closest&&e.target.closest('input,textarea'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(-1)}
+  else if(e.key==='f'||e.key==='F'){try{f.contentWindow.toggleFs()}catch(x){}}});
 function go(l,p){let s=1; if(st.p==='pres'&&p==='pres')s=slideNow(); st={l,p,s}; render();}
 document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();go(st.l,a.dataset.p)});
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>go(b.dataset.l,st.p));
-setInterval(()=>{if(st.p==='pres'){const s=slideNow(); if(s!==st.s){st.s=s;history.replaceState(null,'','#'+st.l+'/pres/'+s)}}},700);
+setInterval(()=>{if(st.p==='pres'){const s=slideNow(); if(s!==st.s){st.s=s;history.replaceState(null,'','#'+st.l+'/pres/'+s)}upd();}},700);
 parse(); render();
 </script>
 </body>
